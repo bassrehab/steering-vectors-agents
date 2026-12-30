@@ -12,6 +12,7 @@ from pydantic import Field, PrivateAttr
 
 from ...core.injection import ActivationInjector, MultiVectorInjector
 from ...core.vectors import SteeringVector, SteeringVectorSet
+from ...utils import decode_reply
 
 DEFAULT_LAYER = 14  # Best layer for most behaviors based on experiments
 
@@ -180,16 +181,7 @@ class SteeredLLM(LLM):
             else:
                 outputs = self._model.generate(**inputs, **gen_kwargs)
         
-        # decode response
-        full_response = self._tokenizer.decode(outputs[0], skip_special_tokens=True)
-        
-        # remove prompt from response
-        if full_response.startswith(prompt):
-            response = full_response[len(prompt):].strip()
-        else:
-            response = full_response
-        
-        return response
+        return decode_reply(self._tokenizer, outputs[0], inputs["input_ids"])
     
     def set_strength(self, behavior: str, strength: float):
         """

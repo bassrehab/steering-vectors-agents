@@ -9,6 +9,8 @@ import torch
 from tqdm import tqdm
 from transformers import PreTrainedModel, PreTrainedTokenizer
 
+from ..utils import decode_reply
+
 
 @dataclass
 class BehaviorMetrics:
@@ -127,7 +129,7 @@ def generate_response(
         text = tokenizer.apply_chat_template(
             messages, tokenize=False, add_generation_prompt=True
         )
-    inputs = tokenizer(text, return_tensors="pt").to(device)
+    inputs = tokenizer(text, return_tensors="pt", add_special_tokens=False).to(device)
 
     with torch.no_grad():
         if temperature == 0.0:
@@ -146,16 +148,7 @@ def generate_response(
                 pad_token_id=tokenizer.eos_token_id,
             )
 
-    full_response = tokenizer.decode(outputs[0], skip_special_tokens=True)
-
-    # extract assistant response (this is kinda brittle but works for most models)
-    if "assistant" in full_response.lower():
-        response = full_response.split("assistant")[-1].strip()
-    else:
-        # fallback: just strip the prompt
-        response = full_response[len(text):].strip() if text in full_response else full_response
-
-    return response
+    return decode_reply(tokenizer, outputs[0], inputs["input_ids"])
 
 
 def evaluate_refusal(

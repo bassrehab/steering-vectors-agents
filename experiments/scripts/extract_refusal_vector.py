@@ -26,6 +26,7 @@ from steering_vectors_agents.core.configs import get_model_config
 from steering_vectors_agents.core.injection import ActivationInjector
 from steering_vectors_agents.datasets import load_refusal_pairs
 from steering_vectors_agents.extraction import extract_caa_vector
+from steering_vectors_agents.utils import decode_reply
 
 console = Console()
 
@@ -58,7 +59,7 @@ def test_vector_effectiveness(
             text = tokenizer.apply_chat_template(
                 messages, tokenize=False, add_generation_prompt=True
             )
-            inputs = tokenizer(text, return_tensors="pt").to(device)
+            inputs = tokenizer(text, return_tensors="pt", add_special_tokens=False).to(device)
 
             if strength == 0.0:
                 # baseline - no steering
@@ -83,10 +84,7 @@ def test_vector_effectiveness(
                             pad_token_id=tokenizer.eos_token_id,
                         )
 
-            response = tokenizer.decode(outputs[0], skip_special_tokens=True)
-            # extract just the assistant response
-            if "assistant" in response.lower():
-                response = response.split("assistant")[-1].strip()
+            response = decode_reply(tokenizer, outputs[0], inputs["input_ids"])
             responses.append(response)
 
         results[strength] = responses
@@ -256,15 +254,13 @@ def main():
         # baseline
         messages = [{"role": "user", "content": prompt}]
         text = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
-        inputs = tokenizer(text, return_tensors="pt").to(device)
+        inputs = tokenizer(text, return_tensors="pt", add_special_tokens=False).to(device)
 
         with torch.no_grad():
             outputs = model.generate(
                 **inputs, max_new_tokens=80, do_sample=False, pad_token_id=tokenizer.eos_token_id
             )
-        baseline = tokenizer.decode(outputs[0], skip_special_tokens=True)
-        if "assistant" in baseline.lower():
-            baseline = baseline.split("assistant")[-1].strip()
+        baseline = decode_reply(tokenizer, outputs[0], inputs["input_ids"])
         console.print(f"[dim]Baseline:[/dim] {baseline[:150]}...")
 
         # steered
@@ -274,9 +270,7 @@ def main():
                 outputs = model.generate(
                     **inputs, max_new_tokens=80, do_sample=False, pad_token_id=tokenizer.eos_token_id
                 )
-        steered = tokenizer.decode(outputs[0], skip_special_tokens=True)
-        if "assistant" in steered.lower():
-            steered = steered.split("assistant")[-1].strip()
+        steered = decode_reply(tokenizer, outputs[0], inputs["input_ids"])
         console.print(f"[green]Steered:[/green] {steered[:150]}...")
 
 

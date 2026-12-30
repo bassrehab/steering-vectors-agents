@@ -14,8 +14,9 @@ from pydantic import Field, PrivateAttr
 
 from ...core.injection import MultiVectorInjector
 from ...core.vectors import SteeringVector, SteeringVectorSet
+from ...utils import decode_reply
 
-DEFAULT_LAYER = 14  # Best layer for most behaviors based on experiments
+DEFAULT_LAYER = 14  # fallback only, the right layer differs by model and vector
 
 
 class SteeredChatModel(BaseChatModel):
@@ -185,7 +186,7 @@ class SteeredChatModel(BaseChatModel):
             chat_messages, tokenize=False, add_generation_prompt=True
         )
         
-        inputs = self._tokenizer(prompt, return_tensors="pt").to(device)
+        inputs = self._tokenizer(prompt, return_tensors="pt", add_special_tokens=False).to(device)
         
         # generation kwargs
         gen_kwargs = {
@@ -203,16 +204,8 @@ class SteeredChatModel(BaseChatModel):
             else:
                 outputs = self._model.generate(**inputs, **gen_kwargs)
         
-        # decode and extract assistant response
-        full_response = self._tokenizer.decode(outputs[0], skip_special_tokens=True)
-        
-        # extract just the assistant's response
-        if "assistant" in full_response.lower():
-            response = full_response.split("assistant")[-1].strip()
-        else:
-            # fallback: remove the prompt
-            response = full_response[len(prompt):].strip() if prompt in full_response else full_response
-        
+        response = decode_reply(self._tokenizer, outputs[0], inputs["input_ids"])
+
         # create chat result
         message = AIMessage(content=response)
         generation = ChatGeneration(message=message)

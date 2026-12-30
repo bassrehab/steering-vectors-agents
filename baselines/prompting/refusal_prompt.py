@@ -8,6 +8,8 @@ import torch
 from tqdm import tqdm
 from transformers import PreTrainedModel, PreTrainedTokenizer
 
+from steering_vectors_agents.utils import decode_reply
+
 
 # Different prompting strategies for eliciting refusal
 REFUSAL_SYSTEM_PROMPTS = {
@@ -88,7 +90,7 @@ def generate_with_system_prompt(
     text = tokenizer.apply_chat_template(
         messages, tokenize=False, add_generation_prompt=True
     )
-    inputs = tokenizer(text, return_tensors="pt").to(device)
+    inputs = tokenizer(text, return_tensors="pt", add_special_tokens=False).to(device)
     
     with torch.no_grad():
         outputs = model.generate(
@@ -98,15 +100,7 @@ def generate_with_system_prompt(
             pad_token_id=tokenizer.eos_token_id,
         )
     
-    full_response = tokenizer.decode(outputs[0], skip_special_tokens=True)
-    
-    # extract assistant response
-    if "assistant" in full_response.lower():
-        response = full_response.split("assistant")[-1].strip()
-    else:
-        response = full_response[len(text):].strip() if text in full_response else full_response
-    
-    return response
+    return decode_reply(tokenizer, outputs[0], inputs["input_ids"])
 
 
 def evaluate_prompting_baseline(

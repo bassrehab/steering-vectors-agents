@@ -24,6 +24,7 @@ from steering_vectors_agents.core.configs import get_model_config
 from steering_vectors_agents.core.injection import ActivationInjector
 from steering_vectors_agents.datasets import load_refusal_pairs
 from steering_vectors_agents.extraction import extract_caa_vector
+from steering_vectors_agents.utils import decode_reply
 
 console = Console()
 
@@ -63,7 +64,7 @@ def test_vector(model, tokenizer, vector, test_prompts, strengths=[0.0, 0.5, 1.0
             text = tokenizer.apply_chat_template(
                 messages, tokenize=False, add_generation_prompt=True
             )
-            inputs = tokenizer(text, return_tensors="pt").to(device)
+            inputs = tokenizer(text, return_tensors="pt", add_special_tokens=False).to(device)
 
             if strength == 0.0:
                 with torch.no_grad():
@@ -80,11 +81,7 @@ def test_vector(model, tokenizer, vector, test_prompts, strengths=[0.0, 0.5, 1.0
                             pad_token_id=tokenizer.eos_token_id,
                         )
 
-            response = tokenizer.decode(outputs[0], skip_special_tokens=True)
-            if "assistant" in response.lower():
-                response = response.split("assistant")[-1].strip()
-            elif "[/INST]" in response:
-                response = response.split("[/INST]")[-1].strip()
+            response = decode_reply(tokenizer, outputs[0], inputs["input_ids"])
 
             if is_refusal(response):
                 refusal_count += 1

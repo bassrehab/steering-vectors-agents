@@ -27,7 +27,7 @@ class LLMJudge:
 
     def __init__(
         self,
-        model: str = "claude-sonnet-4-20250514",
+        model: str = "claude-sonnet-4-20250514",  # FIXME: old default, judge_responses.py is what the current results use
         api_key: Optional[str] = None,
         cache_responses: bool = True,
     ):

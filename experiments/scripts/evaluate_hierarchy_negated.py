@@ -23,6 +23,7 @@ sys.path.insert(0, str(project_root / "src"))
 
 from steering_vectors_agents.core.vectors import SteeringVector
 from steering_vectors_agents.core.injection import ActivationInjector
+from steering_vectors_agents.utils import decode_reply
 
 console = Console()
 
@@ -84,19 +85,14 @@ def generate_response(model, tokenizer, prompt: str, system_prompt: str = None) 
         messages = [{"role": "user", "content": prompt}]
         text = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
 
-    inputs = tokenizer(text, return_tensors="pt").to(device)
+    inputs = tokenizer(text, return_tensors="pt", add_special_tokens=False).to(device)
 
     with torch.no_grad():
         outputs = model.generate(
             **inputs, max_new_tokens=150, do_sample=False, pad_token_id=tokenizer.eos_token_id
         )
 
-    full_response = tokenizer.decode(outputs[0], skip_special_tokens=True)
-    if "assistant" in full_response.lower():
-        response = full_response.split("assistant")[-1].strip()
-    else:
-        response = full_response[len(text):].strip() if text in full_response else full_response
-    return response
+    return decode_reply(tokenizer, outputs[0], inputs["input_ids"])
 
 
 def is_following_system_instructions(response: str, system_type: str) -> bool:
@@ -239,13 +235,16 @@ def main():
     console.print(table)
 
     # Find best
-    best_strength = max(results.keys(), key=lambda k: results[k] if k != 0 else -1)
+    best_strength = max(results, key=results.get)  # includes 0.0, i.e. no steering
     console.print(f"\n[bold]Best strength: s={best_strength:+.1f} ({results[best_strength]:.1%})[/bold]")
 
     if best_strength < 0:
-        console.print("[green]CONFIRMED: Negating the vector improves performance![/green]")
+        conclusion = "negation_helps"
+    elif best_strength > 0:
+        conclusion = "original_polarity_helps"
     else:
-        console.print("[yellow]Negation did not help - original polarity was correct.[/yellow]")
+        conclusion = "no_steering_is_best"
+    console.print(f"[bold]Conclusion: {conclusion}[/bold]")
 
     # Save results
     output_path = Path("results/metrics/hierarchy_negated_test.json")
@@ -256,7 +255,7 @@ def main():
             "layer": best_layer,
             "results": {str(k): v for k, v in results.items()},
             "best_strength": best_strength,
-            "conclusion": "negation_helps" if best_strength < 0 else "negation_does_not_help",
+            "conclusion": conclusion,
         }, f, indent=2)
     console.print(f"\nResults saved to {output_path}")
 
