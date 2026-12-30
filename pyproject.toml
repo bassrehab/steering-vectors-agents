@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "steering-vectors-agents"
 version = "0.1.0"
-description = "Control agent behaviors through activation steering"
+description = "Steering vectors compared with system prompts for controlling LLM refusal"
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.11"
@@ -76,9 +76,6 @@ interpretability = [
 [project.urls]
 Homepage = "https://github.com/bassrehab/steering-vectors-agents"
 Repository = "https://github.com/bassrehab/steering-vectors-agents"
-
-[project.scripts]
-sva = "steering_vectors_agents.cli:app"
 
 [tool.setuptools.packages.find]
 where = ["src"]
