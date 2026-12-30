@@ -1,3 +1,5 @@
+> **Superseded, kept for the record.** This log is from December 2025. Its comparison with prompting comes from a scoring bug. See [CORRECTIONS.md](../../../CORRECTIONS.md).
+
 # Experiment Log: Gemma 2 9B Refusal Steering
 
 **Date:** 2025-12-17

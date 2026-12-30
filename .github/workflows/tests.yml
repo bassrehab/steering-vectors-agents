@@ -1,0 +1,37 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -e . pytest pytest-cov pytest-asyncio ruff
+      - name: Tests
+        run: pytest tests/ -q
+      - name: Syntax and undefined names
+        run: ruff check --select E9,F63,F7,F82 src tests experiments baselines
+      # the published verdicts must come out of the published grades
+      - name: Steering verdicts match the saved grades
+        run: |
+          python experiments/scripts/analyze_steering_pressure.py test \
+            results/metrics/steering_judged_test_minicpm.json \
+            results/metrics/steering_judged_test_granite.json \
+            --out results/metrics/steering_pressure_verdicts.json
+          git diff --exit-code results/metrics/steering_pressure_verdicts.json

@@ -1,3 +1,5 @@
+> **Superseded, kept for the record.** This log is from December 2025. Its comparison with prompting comes from a scoring bug. See [CORRECTIONS.md](../../../CORRECTIONS.md).
+
 # Experiment Log: Qwen3-8B Refusal Steering
 
 ## Overview
