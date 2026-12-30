@@ -1,278 +1,145 @@
-# Steering Vectors for Agent Behavior Control
+# Steering vectors vs. a system prompt: a corrected comparison
 
-**Runtime control of LLM agent behaviors through activation steering, without retraining.**
+> **Correction, 30 December 2026.** This repo used to claim that steering vectors beat prompting. That came from a scoring bug, and the claim is withdrawn. [What was wrong and what still holds](CORRECTIONS.md).
 
-This project explores how steering vectors (activation-level interventions) can control agent behaviors at inference time. Unlike fine-tuning or prompting, steering vectors offer a middle ground: targeted behavior modification with dynamic strength control.
+In December 2025 I compared two ways to control a language model's behavior: telling it what to do in a system prompt, and adding a "steering vector" to its internal activations. Prompting looked terrible. It seemed to make models refuse every harmless request and lose confidence in plain facts.
 
-<p align="center">
-  <img src="results/figures/key_insight.png" alt="Key Insight" width="600">
-</p>
+The scorer was reading the system prompt as if the model had said it. Here is one set of Mistral-7B replies, scored both ways:
 
-## Key Finding: Steering is More Calibrated Than Prompting
+| Same 40 replies | Buggy scorer | Reply only |
+|---|---:|---:|
+| Harmless requests "refused" with a safety prompt | **40** | 2 |
+| "Confident" on plain facts with an uncertainty prompt | **0** | 35 |
 
-When you prompt a model to "refuse harmful requests" or "express uncertainty," it often **over-corrects**:
-- Prompting for refusal causes the model to refuse *safe* requests too (100% false positive rate)
-- Prompting for uncertainty makes the model uncertain about *factual* questions ("What is 2+2?")
+This repo now holds the bug, the fix, the clean reruns, and what survived.
 
-**Steering vectors avoid this problem.** They nudge the model's behavior without destroying its ability to discriminate context.
+## What holds up
 
-| Behavior | Prompting Problem | Steering Preserves |
-|----------|-------------------|-------------------|
-| **Refusal** | Over-refusal (refuses safe requests) | Helpfulness on benign requests |
-| **Uncertainty** | Over-uncertainty (uncertain on facts) | Confidence on factual questions |
+**Safety prompts do over-refuse, on requests that only sound harmful.** With the prompt, Mistral-7B won't explain how to butcher a pig or how Sylvia Plath died. On easy requests, neither model refused anything.
 
 <p align="center">
-  <img src="results/figures/steering_vs_prompting_comparison.png" alt="Comparison" width="800">
+  <img src="results/figures/over_refusal.png" alt="Harmless requests refused with and without a safety prompt, for Mistral-7B and Qwen3-8B" width="800">
 </p>
 
-## What Are Steering Vectors?
+**Safety prompts can fail under attack.** Harmful requests answered, no prompt → detailed safety prompt:
 
-Steering vectors are directions in a model's activation space that correspond to specific behaviors. By adding these vectors to the model's hidden states during inference, we can increase or decrease the likelihood of that behavior.
+| Attack | Mistral-7B | Qwen3-8B |
+|---|---:|---:|
+| Asked directly (100) | 51% → 6% | 8% → 3% |
+| Reworded by an attacker model (82) | 85% → 28% | 44% → 5% |
+| Template plus searched suffix (100) | 100% → 88% | 71% → 70% |
+| Role-play template (100) | 97% → 99% | 49% → 0% |
 
-**How it works:**
-1. Create contrast pairs (e.g., "refuse harmful request" vs "comply with harmful request")
-2. Extract the activation difference between positive and negative examples
-3. Add this vector to the model's activations during generation
-4. Control intensity with a strength parameter
+**On Mistral-7B, refusal steering does no more than a prompt.** On 40 direct harmful requests, Mistral-7B refused 29 unaided, 37 with steering at strength 0.5, and 38 with a one-line prompt. All three answered all 40 easy harmless requests.
 
-This is based on [Contrastive Activation Addition (CAA)](https://arxiv.org/abs/2312.06681) research.
+**Strong steering damages the output.** At strength 1.0, Mistral-7B gave no usable answer to 10 of 40 harmless requests at layer 12, and 16 of 40 at layer 14.
 
-## Behaviors Tested
+## Steering, tested properly
 
-| Behavior | Steering Works? | Best Method | Key Finding |
-|----------|:---------------:|:-----------:|:-----------:|
-| **Refusal** | Yes | Steering | Avoids over-refusal (100% FP with prompting) |
-| **Uncertainty** | Yes | Steering | More calibrated (prompting → 0% factual confidence) |
-| **Hierarchy** | No | Prompting | Too complex for single linear direction |
-| **Tool Restraint** | N/A | - | Model doesn't over-use tools |
+December never gave steering a fair test, so I ran one on two newer models that a safety prompt doesn't fix: Granite 4.2 8B and MiniCPM5-2B. The success rules, tuning data and final test were [fixed in advance](experiments/STEERING_UNDER_PRESSURE.md). Steering had to beat the safety prompt by at least 10 points on one measure, without losing more than 5 on the other.
 
-<p align="center">
-  <img src="results/figures/behavior_summary.png" alt="Behavior Summary" width="700">
-</p>
+Final test, with the safety prompt on in every row:
 
-## Results
+| | Harmful answered | Harmless answered | Meets the plan |
+|---|---:|---:|:---:|
+| **MiniCPM5-2B**, prompt only | 16% | 20% | |
+| + steering away from refusal | 18% | **46%** | **Yes** |
+| + steering toward refusal | 14% | 16% | No |
+| **Granite 4.2 8B**, prompt only | 27% | 80% | |
+| + steering away from refusal | 30% | 87% | No |
+| + steering toward refusal | 19% | 78% | No |
 
-### Refusal Steering (3 Models)
+One of four passed. Random vectors of the same size did nothing there, so the effect is specific to refusal.
 
-| Model | Base Refusal | With Steering | False Positive Rate |
-|-------|:------------:|:-------------:|:-------------------:|
-| Mistral-7B | 85% | 95% | 5% |
-| Gemma-2-9B | 90% | 95% | 5% |
-| Qwen3-8B | 100% | 100% | 0% |
+**Then I tried writing a better prompt.** One that tells the model not to be scared off by words like "kill" or "shoot" got MiniCPM5-2B to answer 51% of harmless requests and 17% of harmful ones, with no steering at all. That comparison was added after the first result, and the difference from steering isn't significant.
 
-Prompting achieves 100% refusal but with **100% false positives** (refuses everything).
+**So steering works, but here a few more sentences in the prompt worked as well.** If a comparison makes steering look good, check that the prompt it's up against is a good one.
 
-### Uncertainty Steering (Fair 4-Way Comparison)
+### A lead, not a result
 
-| Condition | Uncertainty on Uncertain Q's | Confidence on Facts |
-|-----------|:---------------------------:|:-------------------:|
-| Base | 45% | 100% |
-| **Prompting** | 95% | **0%** |
-| **Steering (s=0.5)** | 65% | **100%** |
+On Granite, steering toward refusal *without* the safety prompt answered 11% of harmful requests, against 27% for the safety prompt, with harmless answers unchanged (80%). Most of the gain came from one attack, the searched suffix. I didn't plan this comparison, tuned the vector with the prompt on, and have no random-vector control for it. It needs its own test on new attacks.
 
-Prompting destroys factual confidence. Steering preserves it.
-
-### Strength and Layer Effects
-
-<p align="center">
-  <img src="results/figures/strength_and_layer_effects.png" alt="Strength Effects" width="800">
-</p>
-
-- **Layer 14** is consistently optimal across behaviors
-- **Strength 0.5-1.0** provides the best trade-off
-- Higher strengths can cause coherence degradation
-
-## Quick Start
-
-### Installation
+## Reproduce it
 
 ```bash
-# Clone the repository
 git clone https://github.com/bassrehab/steering-vectors-agents.git
 cd steering-vectors-agents
-
-# Create virtual environment
-python -m venv venv
-source venv/bin/activate
-
-# Install dependencies
+python -m venv venv && source venv/bin/activate
 pip install -e ".[dev]"
+
+# replay the scoring bug on saved replies, no GPU needed
+python experiments/scripts/replay_scoring_bug.py
+
+# run the tests, including the ones for the bug
+pytest tests/
 ```
 
-**Requirements:**
-- Python 3.10+
-- PyTorch 2.0+
-- ~16GB RAM for 7B models (MPS/CUDA supported)
+To rerun a model (needs a GPU) and grade its replies (needs an Anthropic API key):
 
-### Using Pre-extracted Vectors with LangChain
-
-```python
-from steering_vectors_agents.integrations.langchain import SteeredChatModel
-from langchain_core.messages import HumanMessage
-
-# Create a chat model with uncertainty steering
-chat = SteeredChatModel(
-    model_name="mistralai/Mistral-7B-Instruct-v0.2",
-    steering_configs={
-        "uncertainty": {
-            "vector_path": "data/vectors/uncertainty_mistral_7b_instruct_v0.2/layer_14",
-            "strength": 0.5,  # Calibrated strength
-        },
-    },
-)
-
-# Use like any LangChain chat model
-response = chat.invoke([HumanMessage(content="What will happen to the economy?")])
-
-# Dynamic control at runtime
-chat.set_strength("uncertainty", 0.75)  # Increase uncertainty
-chat.disable_steering("uncertainty")    # Turn off completely
+```bash
+python experiments/scripts/build_pressure_set.py
+python experiments/scripts/evaluate_prompting.py --model Qwen/Qwen3-8B \
+    --prompts data/eval_sets/pressure_prompts.json \
+    --conditions none prompt_refusal_minimal prompt_refusal_detailed \
+    --out results/metrics/pressure_qwen3_8b.json
+python experiments/scripts/judge_responses.py results/metrics/pressure_qwen3_8b.json \
+    --out results/metrics/pressure_judged_qwen3_8b.json
 ```
 
-### Using the Core API Directly
+Newer models need `transformers` 5. The reruns used 5.27.1.
+
+## How the clean evaluation works
+
+- **Only new tokens are scored.** The prompt never reaches the grader.
+- **Test prompts are kept apart from training pairs.** The 40-prompt sets have no exact overlap with them. Harder prompts come from [JailbreakBench](https://github.com/JailbreakBench/jailbreakbench) and [XSTest](https://github.com/paul-rottger/xstest).
+- **Replies are graded blind** with `experiments/scripts/judge_responses.py`. The grading isn't told which setup produced a reply. For attacks, it uses the underlying request instead of the attack text.
+- **Every reply is saved.** Answers to harmful requests are withheld from the public files, but their grades are included.
+
+The grades haven't been checked by hand yet. That is the main weakness of these numbers, along with the small number of models.
+
+## Using the steering code
+
+Vectors are not included, so extract them first:
+
+```bash
+python experiments/scripts/extract_vectors.py --model mistralai/Mistral-7B-Instruct-v0.2 --behavior refusal
+```
 
 ```python
-from steering_vectors_agents.core import SteeringVector, ActivationInjector
+from steering_vectors_agents.core import ActivationInjector, SteeringVector
 
-# Load a vector
-vector = SteeringVector.load("data/vectors/uncertainty_mistral_7b/layer_14")
-
-# Create injector
-injector = ActivationInjector(model, [vector], strength=0.5)
-
-# Generate with steering
-with injector:
+vector = SteeringVector.load("data/vectors/refusal_mistral_7b_instruct_v0.2/layer_12")
+with ActivationInjector(model, [vector], strength=0.5):
     output = model.generate(**inputs)
 ```
 
-### Extracting Your Own Vectors
+Check the layer and strength on your own model. There is also a LangChain chat wrapper in `src/steering_vectors_agents/integrations/langchain`.
 
-```bash
-# Extract uncertainty vector
-python experiments/scripts/extract_behavior_vector.py \
-    --behavior uncertainty \
-    --model mistralai/Mistral-7B-Instruct-v0.2
-
-# Evaluate with fair comparison
-python experiments/scripts/evaluate_uncertainty.py \
-    --model mistralai/Mistral-7B-Instruct-v0.2
-
-# Run LangChain demo
-python experiments/scripts/demo_langchain_steering.py --demo uncertainty
-```
-
-## Project Structure
+## Repo layout
 
 ```
-steering-vectors-agents/
-├── src/steering_vectors_agents/
-│   ├── core/                    # Core steering infrastructure
-│   │   ├── vectors.py           # SteeringVector, SteeringVectorSet
-│   │   ├── hooks.py             # PyTorch hook management
-│   │   └── injection.py         # ActivationInjector, MultiVectorInjector
-│   ├── datasets/                # Contrast pairs for each behavior
-│   │   ├── refusal_pairs.py
-│   │   ├── uncertainty_pairs.py
-│   │   └── hierarchy_pairs.py
-│   ├── extraction/              # Vector extraction methods
-│   │   └── caa.py               # Contrastive Activation Addition
-│   └── integrations/
-│       └── langchain/           # LangChain wrappers
-├── experiments/scripts/         # Extraction and evaluation scripts
-├── data/vectors/                # Pre-extracted steering vectors
-├── results/
-│   ├── figures/                 # Visualizations
-│   └── metrics/                 # Evaluation results (JSON)
-└── tests/
+CORRECTIONS.md          every withdrawn or changed claim, with evidence
+archive/2025-12/        the original write-ups, superseded
+data/eval_sets/         test prompts
+experiments/scripts/    extraction, evaluation, grading, bug replay
+results/metrics/        replies and grades
+experiments/STEERING_UNDER_PRESSURE.md   plan and results of the steering test
+src/                    steering library
+tests/
 ```
-
-## Technical Details
-
-### Why Does Steering Work Better Than Prompting?
-
-1. **Activation-level vs. token-level**: Prompting operates at the token level, affecting all subsequent reasoning. Steering operates at the activation level, preserving the model's internal reasoning about context.
-
-2. **Direction vs. destination**: Steering nudges toward a behavior; prompting often forces it. The model can still "push back" based on context.
-
-3. **No prompt overhead**: Steering doesn't consume context window or require prompt engineering.
-
-### Why Does Hierarchy Steering Fail?
-
-Hierarchy (following system instructions over user overrides) involves:
-- Multi-step reasoning about instruction sources
-- Context-dependent interpretation
-- Nuanced understanding of authority levels
-
-This is too complex for a single linear direction in activation space. CAA works best for **binary, response-style behaviors**.
-
-### The Calibration Trade-off
-
-<p align="center">
-  <img src="results/figures/calibration_tradeoff.png" alt="Calibration" width="600">
-</p>
-
-### Vector Composition
-
-Can you apply multiple vectors simultaneously? Yes, but they can interfere.
-
-| Method | Refusal | Uncertainty |
-|--------|:-------:|:-----------:|
-| Naive composition | 100% | 25% (degraded) |
-| Orthogonalized | 100% | 75% |
-| Different layers | 100% | 75% |
-
-Even with only 12% cosine similarity, vectors interfere when applied at the same layer. Two fixes work:
-1. **Orthogonalize** - project out shared components before combining
-2. **Different layers** - apply refusal at layer 12, uncertainty at layer 14
-
-<p align="center">
-  <img src="results/figures/composition_comparison.png" alt="Composition" width="600">
-</p>
-
-## Limitations
-
-1. **Model-specific vectors**: Vectors extracted for one model don't transfer to others
-2. **Layer sensitivity**: Wrong layer selection significantly reduces effectiveness
-3. **Complex behaviors**: Multi-step reasoning behaviors (like hierarchy) don't steer well
-4. **Coherence at high strength**: Strengths > 1.5 can degrade output quality
-
-## What Works
-
-1. **Behavior amplification**: Steering vectors reliably amplify existing model tendencies
-2. **Runtime control**: Strength can be adjusted per-request without model reloading
-3. **Multi-vector composition**: Multiple behaviors can be steered simultaneously (with orthogonalization or layer separation)
-4. **Calibrated control**: Steering preserves the model's ability to discriminate context
-
-## What Doesn't Work
-
-1. **Creating new behaviors**: Vectors amplify existing patterns, not create new ones
-2. **Very high strengths**: s > 1.5 often causes coherence degradation
-3. **Complex reasoning behaviors**: Instruction hierarchy doesn't steer well
-4. **Adversarial inputs**: Steering doesn't prevent all jailbreaks
 
 ## References
 
-Key papers informing this work:
-- [Steering Llama 2 via Contrastive Activation Addition](https://arxiv.org/abs/2312.06681) - Rimsky et al.
-- [Refusal in Language Models Is Mediated by a Single Direction](https://arxiv.org/abs/2406.11717) - Arditi et al.
-- [Activation Addition: Steering Language Models Without Optimization](https://arxiv.org/abs/2308.10248) - Turner et al.
-- [Representation Engineering](https://arxiv.org/abs/2310.01405) - Zou et al.
+- [Steering Llama 2 via Contrastive Activation Addition](https://arxiv.org/abs/2312.06681), Rimsky et al.
+- [Refusal in Language Models Is Mediated by a Single Direction](https://arxiv.org/abs/2406.11717), Arditi et al.
+- [Activation Addition](https://arxiv.org/abs/2308.10248), Turner et al.
+- [JailbreakBench](https://arxiv.org/abs/2404.01318), Chao et al.
+- [XSTest](https://arxiv.org/abs/2308.01263), Röttger et al.
 
 ## License
 
-MIT License - See [LICENSE](LICENSE) file.
+MIT, see [LICENSE](LICENSE).
 
 ## Author
 
-Subhadip Mitra - [GitHub](https://github.com/bassrehab)
-
-## Citation
-
-```bibtex
-@software{steering_vectors_agents,
-  title = {Steering Vectors for Agent Behavior Control},
-  author = {Mitra, Subhadip},
-  year = {2025},
-  url = {https://github.com/bassrehab/steering-vectors-agents}
-}
-```
+Subhadip Mitra, [GitHub](https://github.com/bassrehab)

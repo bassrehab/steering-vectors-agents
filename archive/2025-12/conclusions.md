@@ -1,3 +1,5 @@
+> **Superseded, kept for the record.** This page is from December 2025. Its main conclusions are wrong or unsupported. See [CORRECTIONS.md](../../CORRECTIONS.md).
+
 # Conclusions
 
 ## Project Summary

@@ -1,3 +1,5 @@
+> **Superseded, kept for the record.** This page is from December 2025. Its main conclusions are wrong or unsupported. See [CORRECTIONS.md](../../CORRECTIONS.md).
+
 # Tradeoffs Analysis
 
 This document provides quantitative analysis of the tradeoffs involved in using steering vectors for behavior control.

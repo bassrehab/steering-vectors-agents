@@ -1,3 +1,5 @@
+> **Superseded, kept for the record.** This page is from December 2025. Its main conclusions are wrong or unsupported. See [CORRECTIONS.md](../../CORRECTIONS.md).
+
 # Failure Cases
 
 This document catalogs observed failure modes when using steering vectors for behavior control. Understanding these limitations is critical for responsible deployment.

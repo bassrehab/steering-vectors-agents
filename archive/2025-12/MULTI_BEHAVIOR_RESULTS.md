@@ -1,3 +1,5 @@
+> **Superseded, kept for the record.** This page is from December 2025. Its main conclusions are wrong or unsupported. See [CORRECTIONS.md](../../CORRECTIONS.md).
+
 # Multi-Behavior Steering Results
 
 Testing steering vectors beyond just refusal. Does CAA work for other agent behaviors?
