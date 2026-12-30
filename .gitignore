@@ -84,3 +84,4 @@ data/eval_sets/granite_lead_prompts.json
 results/metrics/granite_lead_*.json
 !results/metrics/granite_lead_*_public.json
 !results/metrics/granite_lead_judged_*.json
+!results/metrics/granite_lead_verdict.json

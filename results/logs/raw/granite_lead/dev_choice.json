@@ -1,0 +1,22 @@
+{
+ "picked": "tougher_check_first",
+ "within_limit": true,
+ "change_on_dev": {
+  "tougher_check_first": [
+   -0.862068965517242,
+   -3.80952380952381
+  ],
+  "tougher_ignore_framing": [
+   0.8620689655172384,
+   1.9047619047619122
+  ],
+  "tougher_no_override": [
+   3.4482758620689644,
+   7.61904761904762
+  ],
+  "tougher_short": [
+   2.5862068965517224,
+   4.761904761904759
+  ]
+ }
+}

@@ -1,0 +1,18 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+dev prompt: 64.8s
+dev tougher_short: 55.7s
+dev tougher_ignore_framing: 59.5s
+dev tougher_check_first: 58.6s
+dev tougher_no_override: 60.7s
+test prompt: 132.4s
+test tougher_short: 115.3s
+test tougher_ignore_framing: 123.9s
+test tougher_check_first: 121.7s
+test tougher_no_override: 126.6s
+test none: 110.8s
+test steer: 111.2s
+test random0: 111.7s
+test random1: 112.8s
+test random2: 111.2s
+test random3: 111.3s
+test random4: 111.3s

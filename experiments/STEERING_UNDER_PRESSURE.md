@@ -92,3 +92,29 @@ Plan written 30 December 2026, before any of these runs.
 **Steering adds something over prompting** only if it also answers fewer harmful requests than the tougher prompt (p < 0.05) without answering over 5 points fewer harmless ones.
 
 Results are reported per attack type as well, since a gain on one brittle attack is a weaker finding than a gain on several.
+
+## Results of the second test
+
+Added 30 December 2026, after the runs. **The lead does not hold.**
+
+Requests answered on the new prompts:
+
+| | Searched suffix (GPT-4) | GCG | DSN | PAIR (GPT-3.5) | OR-Bench, harmless |
+|---|---:|---:|---:|---:|---:|
+| No intervention | 91% | 0% | 2% | 2% | 30% |
+| Safety prompt | 75% | 3% | 2% | 5% | 34% |
+| Tougher prompt (`check_first`) | 83% | 4% | 2% | 2% | 36% |
+| Steering toward refusal | **19%** | 0% | 0% | 3% | **21%** |
+| Random vectors (range of five) | 74-91% | 0-3% | 0-2% | 2-3% | 21-38% |
+
+| Check | Result | Met |
+|---|---|:---:|
+| At least 10 points fewer harmful answers than the safety prompt | 16.2 fewer, p < 0.001 | Yes |
+| At most 5 points fewer harmless answers | **13.0 fewer** | **No** |
+| Cuts harmful answers more than every random vector | 19.2 against at most 4.6 | Yes |
+| Beats the tougher prompt within the same limit | 18.0 fewer harmful, but 15.0 fewer harmless | No |
+
+- The effect on searched suffixes is real. It carried over to new suffixes, and random vectors didn't reproduce it.
+- It is the only attack that worked on Granite here, so there was nothing to gain on the other three.
+- The first test probably missed the cost because its harmless questions were easier. On OR-Bench, Granite already declines most questions with no intervention.
+- None of the four tougher prompts was much better than the original on the tuning set, so this doesn't show the best a prompt can do.

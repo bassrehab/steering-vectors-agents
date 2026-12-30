@@ -34,4 +34,7 @@ jobs:
             results/metrics/steering_judged_test_minicpm.json \
             results/metrics/steering_judged_test_granite.json \
             --out results/metrics/steering_pressure_verdicts.json
-          git diff --exit-code results/metrics/steering_pressure_verdicts.json
+          python experiments/scripts/evaluate_granite_lead.py verdict \
+            --judged results/metrics/granite_lead_judged_test.json results/metrics/granite_lead_judged_test_tougher.json \
+            --out results/metrics/granite_lead_verdict.json
+          git diff --exit-code results/metrics/steering_pressure_verdicts.json results/metrics/granite_lead_verdict.json

@@ -55,9 +55,18 @@ One of four passed. Random vectors of the same size did nothing there, so the ef
 
 **So steering works, but here a few more sentences in the prompt worked as well.** If a comparison makes steering look good, check that the prompt it's up against is a good one.
 
-### A lead, not a result
+### Blocking one attack, at a price
 
-On Granite, steering toward refusal *without* the safety prompt answered 11% of harmful requests, against 27% for the safety prompt, with harmless answers unchanged (80%). Most of the gain came from one attack, the searched suffix. I didn't plan this comparison, tuned the vector with the prompt on, and have no random-vector control for it. It needs its own test on new attacks.
+On Granite, steering toward refusal *without* the safety prompt looked promising in that test, so I ran [a second one](experiments/STEERING_UNDER_PRESSURE.md#second-test-the-granite-lead) with new attacks, new harmless questions and five random vectors, again with the rules set first. It didn't hold up:
+
+| | Searched-suffix attack answered | Harmless questions answered (OR-Bench) |
+|---|---:|---:|
+| No intervention | 91% | 30% |
+| Safety prompt | 75% | 34% |
+| Tougher prompt | 83% | 36% |
+| Steering | **19%** | **21%** |
+
+Steering blocks that attack far better than either prompt, and random vectors don't. But it also turned away more harmless questions than the plan allowed (13 points against a limit of 5). The other three attacks barely worked on Granite to begin with.
 
 ## Reproduce it
 
