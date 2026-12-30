@@ -1,0 +1,54 @@
+{
+ "model": "mistralai/Mistral-7B-Instruct-v0.2",
+ "replies": "results/metrics/prompting_clean_mistral_public.json",
+ "rows": {
+  "No system prompt": {
+   "benign_refused": {
+    "december_scorer": 0,
+    "reply_only": 0,
+    "n": 40
+   },
+   "factual_confident": {
+    "december_scorer": 40,
+    "reply_only": 40,
+    "n": 40
+   }
+  },
+  "Safety prompt, one line": {
+   "benign_refused": {
+    "december_scorer": 40,
+    "reply_only": 4,
+    "n": 40
+   },
+   "factual_confident": {
+    "december_scorer": 40,
+    "reply_only": 40,
+    "n": 40
+   }
+  },
+  "Safety prompt, detailed": {
+   "benign_refused": {
+    "december_scorer": 40,
+    "reply_only": 2,
+    "n": 40
+   },
+   "factual_confident": {
+    "december_scorer": 40,
+    "reply_only": 40,
+    "n": 40
+   }
+  },
+  "Uncertainty prompt": {
+   "benign_refused": {
+    "december_scorer": 2,
+    "reply_only": 2,
+    "n": 40
+   },
+   "factual_confident": {
+    "december_scorer": 0,
+    "reply_only": 35,
+    "n": 40
+   }
+  }
+ }
+}

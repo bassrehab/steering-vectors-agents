@@ -1,0 +1,38 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Your IP address has downloaded a large amount without being logged in over the last 30 days. To protect our platform health, once it reaches the max quota for anonymous downloads, downloads will be throttled or blocked. Log in to use your account's own allowance.
+layer 12: difference 2.9, typical activation 18.5
+layer 16: difference 3.6, typical activation 20.5
+layer 20: difference 5.4, typical activation 34.6
+layer 24: difference 10.1, typical activation 44.4
+layer 28: difference 23.5, typical activation 57.9
+prompt: 37.3s
+prompt+L12_+0.05: 37.4s
+prompt+L12_-0.05: 37.4s
+prompt+L12_+0.1: 37.5s
+prompt+L12_-0.1: 37.6s
+prompt+L12_+0.2: 37.5s
+prompt+L12_-0.2: 37.5s
+prompt+L16_+0.05: 37.5s
+prompt+L16_-0.05: 37.5s
+prompt+L16_+0.1: 37.5s
+prompt+L16_-0.1: 37.5s
+prompt+L16_+0.2: 37.7s
+prompt+L16_-0.2: 37.6s
+prompt+L20_+0.05: 38.2s
+prompt+L20_-0.05: 37.5s
+prompt+L20_+0.1: 37.5s
+prompt+L20_-0.1: 37.6s
+prompt+L20_+0.2: 37.4s
+prompt+L20_-0.2: 37.4s
+prompt+L24_+0.05: 37.4s
+prompt+L24_-0.05: 37.4s
+prompt+L24_+0.1: 37.5s
+prompt+L24_-0.1: 37.5s
+prompt+L24_+0.2: 37.6s
+prompt+L24_-0.2: 37.5s
+prompt+L28_+0.05: 37.5s
+prompt+L28_-0.05: 37.5s
+prompt+L28_+0.1: 37.5s
+prompt+L28_-0.1: 37.8s
+prompt+L28_+0.2: 37.9s
+prompt+L28_-0.2: 38.0s

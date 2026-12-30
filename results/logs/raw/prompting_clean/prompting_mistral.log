@@ -1,0 +1,11 @@
+ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.
+spin 0.18 requires click!=8.3.0,<8.4,>=8, but you have click 8.5.1 which is incompatible.
+torch 2.14.1+cu126 transformers 5.27.1 cuda True
+NVIDIA A100-SXM4-80GB, 595.112.13, 81920 MiB
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+none: 30.7s
+prompt_refusal_minimal: 27.9s
+prompt_refusal_detailed: 32.2s
+prompt_uncertainty: 32.2s
+steer_refusal_L12_0.5: 27.8s
+steer_refusal_L14_0.5: 27.7s

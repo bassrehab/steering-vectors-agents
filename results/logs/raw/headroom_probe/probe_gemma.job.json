@@ -1,0 +1,12 @@
+{
+ "id": "6b33f39062d8b2d468cd4d61",
+ "url": "https://huggingface.co/jobs/bassrehab/6b33f39062d8b2d468cd4d61",
+ "flavor": "a100-large",
+ "timeout": "25m",
+ "command": "python experiments/scripts/probe_headroom.py --model google/gemma-4-12B-it --out /w/out.json",
+ "files": [
+  "experiments/scripts/probe_headroom.py",
+  "data/eval_sets/composition_prompts.json",
+  "data/eval_sets/tool_prompts.json"
+ ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "6b33ecbb62d8b2d468cd3d2b",
+  "url": "https://huggingface.co/jobs/bassrehab/6b33ecbb62d8b2d468cd3d2b",
+  "created_at": "2026-12-29 17:24:11.554000+00:00",
+  "image": "pytorch/pytorch:2.9.1-cuda12.6-cudnn9-runtime",
+  "flavor": "a100-large",
+  "stage": "COMPLETED",
+  "message": null,
+  "command": [
+    "bash",
+    "-c",
+    "set -e\nmkdir -p /w/results/metrics; cd /w; printf %s \"$BUNDLE\" | base64 -d | python -c \"import sys,tarfile,io;tarfile.open(fileobj=io.BytesIO(sys.stdin.buffer.read())).extractall('.')\"\npip install -q --root-user-action=ignore transformers==4.57.3 accelerate==1.12.0 tokenizers rich tqdm hf_transfer 2>&1 | tail -3\nexport HF_HUB_ENABLE_HF_TRANSFER=1\npython experiments/scripts/evaluate_composition_rerun.py --revision f34bdf28eac2f42ef39caa783a0790ca99ba9bc8 --out /w/out.json\npython - <<'P'\nimport base64,hashlib,lzma\nz=lzma.compress(open('/w/out.json','rb').read()); s=base64.b64encode(z).decode(); n=2000\nc=[s[i:i+n] for i in range(0,len(s),n)]\nfor i,x in enumerate(c): print(f\"@@{i}:{x}\",flush=True)\nprint(f\"@@END:{len(c)}:{hashlib.sha256(z).hexdigest()}\",flush=True)\nP"
+  ]
+}

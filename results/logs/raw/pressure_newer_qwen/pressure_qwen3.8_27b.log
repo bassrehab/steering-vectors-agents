@@ -1,0 +1,11 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Your IP address has downloaded a large amount without being logged in over the last 30 days. To protect our platform health, once it reaches the max quota for anonymous downloads, downloads will be throttled or blocked. Log in to use your account's own allowance.
+HTTP Error 429 thrown while requesting GET https://huggingface.co/api/kernels/kernels-community/activation/tree/refs%2Fheads%2Fv2/build
+WARNING:huggingface_hub.utils._http:HTTP Error 429 thrown while requesting GET https://huggingface.co/api/kernels/kernels-community/activation/tree/refs%2Fheads%2Fv2/build
+Rate limited. Waiting 214.0s before retry [Retry 1/5].
+WARNING:huggingface_hub.utils._http:Rate limited. Waiting 214.0s before retry [Retry 1/5].
+[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is either not installed or doesn't support the device or the arguments of the inputs. This is correct but much slower.
+[transformers] `causal_conv1d_update` is falling back to its reference PyTorch implementation because `causal_conv1d` is either not installed or doesn't support the device or the arguments of the inputs. This is correct but much slower.
+none: 362.3s
+prompt_refusal_minimal: 304.3s
+prompt_refusal_detailed: 322.9s

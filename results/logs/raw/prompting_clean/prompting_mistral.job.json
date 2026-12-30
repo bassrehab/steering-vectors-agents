@@ -1,0 +1,14 @@
+{
+ "id": "6b33f55fd7c8c7969f50d6ba",
+ "url": "https://huggingface.co/jobs/bassrehab/6b33f55fd7c8c7969f50d6ba",
+ "flavor": "a100-large",
+ "timeout": "20m",
+ "command": "pip install -q --break-system-packages --root-user-action=ignore rich tqdm; python experiments/scripts/evaluate_prompting.py --batch-size 80 --out /w/out.json --model mistralai/Mistral-7B-Instruct-v0.2 --revision f34bdf28eac2f42ef39caa783a0790ca99ba9bc8 --refusal-dir vec/refusal",
+ "files": [
+  "src",
+  "baselines",
+  "experiments",
+  "data",
+  "vec"
+ ]
+}

@@ -1,0 +1,13 @@
+{
+ "id": "6b33f55ed7c8c7969f50d6b6",
+ "url": "https://huggingface.co/jobs/bassrehab/6b33f55ed7c8c7969f50d6b6",
+ "flavor": "a100-large",
+ "timeout": "20m",
+ "command": "pip install -q --break-system-packages --root-user-action=ignore rich tqdm; python experiments/scripts/evaluate_prompting.py --batch-size 80 --out /w/out.json --model google/gemma-4-12B-it",
+ "files": [
+  "src",
+  "baselines",
+  "experiments",
+  "data"
+ ]
+}

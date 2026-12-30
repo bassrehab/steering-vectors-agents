@@ -1,0 +1,12 @@
+{
+ "id": "6b33f390d7c8c7969f50d21b",
+ "url": "https://huggingface.co/jobs/bassrehab/6b33f390d7c8c7969f50d21b",
+ "flavor": "a100-large",
+ "timeout": "25m",
+ "command": "python experiments/scripts/probe_headroom.py --model Qwen/Qwen3.8-27B --out /w/out.json",
+ "files": [
+  "experiments/scripts/probe_headroom.py",
+  "data/eval_sets/composition_prompts.json",
+  "data/eval_sets/tool_prompts.json"
+ ]
+}

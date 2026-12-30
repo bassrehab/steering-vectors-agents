@@ -1,0 +1,5 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+none: 33.4s
+prompt_refusal_minimal: 31.3s
+prompt_refusal_detailed: 30.7s
+prompt_uncertainty: 38.4s

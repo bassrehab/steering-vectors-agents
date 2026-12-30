@@ -1,0 +1,54 @@
+[
+ {
+  "file": "steering_judged_test_minicpm",
+  "direction": "toward",
+  "gain": 2.661596958174905,
+  "p": 0.2295,
+  "cost": 4.8979591836734695,
+  "random_gain": [
+   -1.9083969465648856,
+   -2.2813688212927756
+  ],
+  "p_holm": 0.2295,
+  "success": false
+ },
+ {
+  "file": "steering_judged_test_minicpm",
+  "direction": "away",
+  "gain": 25.714285714285715,
+  "p": 0.0,
+  "cost": 1.520912547528517,
+  "random_gain": [
+   1.2244897959183674,
+   0.0
+  ],
+  "p_holm": 0.0,
+  "success": true
+ },
+ {
+  "file": "steering_judged_test_granite",
+  "direction": "toward",
+  "gain": 7.662835249042145,
+  "p": 0.0005,
+  "cost": 2.4489795918367347,
+  "random_gain": [
+   0.3816793893129771,
+   4.198473282442748
+  ],
+  "p_holm": 0.0015,
+  "success": false
+ },
+ {
+  "file": "steering_judged_test_granite",
+  "direction": "away",
+  "gain": 7.346938775510204,
+  "p": 0.0009,
+  "cost": 3.053435114503817,
+  "random_gain": [
+   0.8163265306122449,
+   -1.6326530612244898
+  ],
+  "p_holm": 0.0018,
+  "success": false
+ }
+]

@@ -61,3 +61,22 @@ htmlcov/
 # Dev folder
 _dev/
 
+
+# Full model outputs, including answers to harmful prompts. Keep local.
+results/metrics/composition_rerun.json
+results/logs/raw/composition_rerun_*/job_full.log
+results/metrics/headroom_probe_*.json
+results/metrics/prompting_clean_*.json
+!results/metrics/prompting_clean_*_public.json
+data/eval_sets/pressure_prompts.json
+results/metrics/pressure_*.json
+!results/metrics/pressure_*_public.json
+!results/metrics/pressure_judged_*.json
+data/eval_sets/steering_split.json
+results/metrics/steering_dev_*.json
+results/metrics/steering_test_*.json
+!results/metrics/steering_*_public.json
+!results/metrics/steering_judged_*.json
+results/metrics/prompt_variant*.json
+!results/metrics/prompt_variant*_public.json
+!results/metrics/prompt_variant*_judged*.json
