@@ -80,3 +80,7 @@ results/metrics/steering_test_*.json
 results/metrics/prompt_variant*.json
 !results/metrics/prompt_variant*_public.json
 !results/metrics/prompt_variant*_judged*.json
+data/eval_sets/granite_lead_prompts.json
+results/metrics/granite_lead_*.json
+!results/metrics/granite_lead_*_public.json
+!results/metrics/granite_lead_judged_*.json
